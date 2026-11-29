@@ -229,7 +229,7 @@ function panel(){
  $('ph').onchange=async e=>{if(e.target.files[0]){grab();C.photo=await shrink(e.target.files[0],600);save();render();panel()}};
  $('gl').onchange=async e=>{grab();for(const f of e.target.files)C.gal.push(await shrink(f,800));save();render();panel()};
 }
-const EDITHASH='69e9aa2f0c4d9e892dedb0ebb88f5c521bb21eadad78a765c2726c27964537fb';$('ed').onclick=async()=>{if(sessionStorage.getItem('edok')!=='1'){const p=prompt('كلمة سر التعديل:');if(p===null)return;const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p.trim()));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('');if(x!==EDITHASH){alert('كلمة السر غلط');return}sessionStorage.setItem('edok','1')}panel();$('panel').classList.add('open')};
+const EDITHASH='ae8a2752ca29a226fb09f0b0cc181759c2088c48fb9dd50f8d0b92dc313090cb';$('ed').onclick=async()=>{if(sessionStorage.getItem('edok')!=='1'){const p=prompt('كلمة سر التعديل:');if(p===null)return;const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p.trim()));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('');if(x!==EDITHASH){alert('كلمة السر غلط');return}sessionStorage.setItem('edok','1')}panel();$('panel').classList.add('open')};
 render();
 const io=new IntersectionObserver(es=>es.forEach(x=>x.isIntersecting&&x.target.classList.add('in')),{threshold:.15});
 document.querySelectorAll('.rv').forEach(x=>io.observe(x));
