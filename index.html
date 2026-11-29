@@ -168,6 +168,8 @@ const DEF={n1:'اسم العريس',n2:'اسم العروسة',tag:'يتشرفا
  tl:[{t:'اللقاء الأول',d:'اكتب التفاصيل'},{t:'الخطوبة',d:'اكتب التفاصيل'},{t:'الفرح',d:'اكتب التفاصيل'}],
  foot:'بكم تكتمل فرحتنا 🌹',photo:'',gal:[],wishes:[{n:'اسم المهنئ',t:'ألف مبروك، ربنا يسعدكم'}],intro:'افتح الدعوة'};
 let C=Object.assign({},DEF,JSON.parse(localStorage.getItem('cfg')||'{}'));
+const REPO='mostafaiisma3il/mostafaiisma3il.github.io';
+if(!localStorage.getItem('cfg'))fetch('config.json?'+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(j&&!localStorage.getItem('cfg')){C=Object.assign({},DEF,j);render()}}).catch(()=>{});
 const save=()=>{try{localStorage.setItem('cfg',JSON.stringify(C))}catch(e){alert('المساحة امتلأت، قلّل عدد الصور')}};
 const $=id=>document.getElementById(id);
 $('open').onclick=()=>{$('intro').classList.add('gone');play()};
@@ -192,7 +194,7 @@ let k=0;
 function show(){const w=C.wishes;if(!w.length){$('wc').innerHTML='';return}k%=w.length;$('wc').style.opacity=0;setTimeout(()=>{if(!w[k])return;$('wc').innerHTML=`<p>“${esc(w[k].t)}”</p><div class="who">${esc(w[k].n)}</div>`;$('wc').style.opacity=1;
  $('dots').innerHTML=w.map((_,i)=>`<i class="${i==k?'on':''}"></i>`).join('')},300)}
 setInterval(tick,1000);setInterval(()=>{k++;show()},4500);
-$('f').onsubmit=e=>{e.preventDefault();C.wishes.push({n:$('nm').value,t:$('ms').value});save();k=C.wishes.length-1;show();$('f').reset();$('ok').style.display='block'};
+$('f').onsubmit=e=>{e.preventDefault();C.wishes.push({n:$('nm').value,t:$('ms').value});k=C.wishes.length-1;show();$('f').reset();$('ok').style.display='block'};
 $('share').onclick=()=>{if(navigator.share)navigator.share({title:document.title,url:location.href});else alert('انسخ الرابط وابعته')};
 for(let i=0;i<14;i++){const p=document.createElement('div');p.className='petal';p.textContent=['🌹','🌸','✿'][i%3];p.style.right=Math.random()*100+'%';p.style.animationDuration=8+Math.random()*8+'s';p.style.animationDelay=-Math.random()*10+'s';$('hero').appendChild(p)}
 // ===== لوحة التعديل =====
@@ -211,7 +213,10 @@ function panel(){
  <h3>كلمات المهنئين</h3>${C.wishes.map((w,i)=>`<div class="row"><input data-wn="${i}" value="${esc(w.n)}"><input data-wt="${i}" value="${esc(w.t)}"><button class="x" data-rw="${i}">✕</button></div>`).join('')}
  <button class="btn small" id="addw">+ كلمة</button>
  <h3>نصوص أخرى</h3>${f('foot','نص الفوتر',C.foot)}${f('intro','زر فتح الدعوة',C.intro)}
- <button class="btn" style="width:100%;margin-top:22px" id="sv">حفظ</button>
+ <button class="btn" style="width:100%;margin-top:22px" id="pub">نشر للجميع</button>
+ <div id="pubmsg" style="margin-top:8px;font-size:.9rem"></div>
+ <button class="x" style="width:100%;margin-top:10px;padding:10px" id="sv">حفظ على تليفوني بس (مسودة)</button>
+ <button class="x" style="width:100%;margin-top:10px;padding:10px" id="tk">تغيير التوكن</button>
  <button class="x" style="width:100%;margin-top:10px;padding:10px" id="rs">رجوع للقيم الافتراضية</button></div>`;
  const P=$('panel');
  const grab=()=>{['n1','n2','tag','date','dateText','venue','addr','map','story','foot','intro'].forEach(k=>C[k]=$('e_'+k).value);
@@ -220,6 +225,24 @@ function panel(){
  const redo=()=>{grab();save();render();panel()};
  $('cl').onclick=()=>P.classList.remove('open');
  $('sv').onclick=()=>{grab();save();render();P.classList.remove('open')};
+ $('tk').onclick=()=>{localStorage.removeItem('ghtok');alert('اتمسح. هيطلب منك التوكن عند النشر.')};
+ $('pub').onclick=async()=>{
+  const m=$('pubmsg');grab();
+  let tok=localStorage.getItem('ghtok');
+  if(!tok){tok=(prompt('الصق توكن GitHub (بيتحفظ على تليفونك بس):')||'').trim();if(!tok)return}
+  m.textContent='جاري النشر...';
+  try{
+   const h={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'},u='https://api.github.com/repos/'+REPO+'/contents/config.json';
+   let sha;const g=await fetch(u,{headers:h});
+   if(g.status===401||g.status===403){localStorage.removeItem('ghtok');throw new Error('التوكن غلط أو منتهي')}
+   if(g.ok)sha=(await g.json()).sha;
+   const bytes=new TextEncoder().encode(JSON.stringify(C));let bin='';for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+   const p=await fetch(u,{method:'PUT',headers:h,body:JSON.stringify({message:'Update invitation',content:btoa(bin),sha})});
+   if(!p.ok){if(p.status===401||p.status===403)localStorage.removeItem('ghtok');throw new Error('فشل النشر ('+p.status+')')}
+   localStorage.setItem('ghtok',tok);localStorage.removeItem('cfg');
+   m.style.color='green';m.textContent='تم النشر ✓ التغيير هيظهر للكل خلال دقيقة أو اتنين.'
+  }catch(e){m.style.color='#b00';m.textContent=String(e.message||e)}
+ };
  $('rs').onclick=()=>{if(confirm('متأكد؟')){localStorage.removeItem('cfg');C=Object.assign({},DEF);render();panel()}};
  $('addtl').onclick=()=>{grab();C.tl.push({t:'',d:''});panel()};
  $('addw').onclick=()=>{grab();C.wishes.push({n:'',t:''});panel()};
