@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دعوة زفاف</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#b3122f;--red2:#e11d48;--rose:#fde8ec;--gold:#c9a24b;--ink:#2a1a1f;--bg:#fffafb}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden}
+h1,h2,.names{font-family:'Amiri',serif}
+section{padding:70px 20px;max-width:760px;margin:auto;text-align:center}
+h2{font-size:2rem;color:var(--red);margin-bottom:8px}
+.ico{font-size:1.6rem;display:block;margin-bottom:6px}
+.orn{display:flex;align-items:center;gap:10px;justify-content:center;margin:10px auto 34px;max-width:260px;color:var(--gold)}
+.orn:before,.orn:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.orn:after{transform:scaleX(-1)}
+/* intro */
+#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 30%,#7a0a20,#3d0410);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;transition:transform 1s ease,opacity 1s;padding:20px}
+#intro.gone{transform:translateY(-100%);opacity:0;pointer-events:none}
+#intro .seal{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:2.4rem;margin-bottom:18px;animation:beat 1.6s infinite}
+@keyframes beat{50%{transform:scale(1.12)}}
+#intro small{color:#f3c6cf;letter-spacing:1px}
+#intro .names{font-size:2.4rem;margin:8px 0 26px}
+.btn{font-family:inherit;border:0;cursor:pointer;background:linear-gradient(135deg,var(--red2),var(--red));color:#fff;padding:13px 30px;border-radius:40px;font-size:1rem;font-weight:700;box-shadow:0 8px 22px rgba(179,18,47,.35);transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:#fff;color:var(--red);border:1px solid var(--red2);box-shadow:none}
+/* hero */
+#hero{min-height:100vh;max-width:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at top,#ffe3ea,transparent 60%),linear-gradient(#fff5f7,#fde8ec);position:relative;overflow:hidden}
+.bism{color:var(--gold);font-family:'Amiri';font-size:1.2rem;margin-bottom:12px}
+.tag{border:1px solid var(--gold);color:var(--gold);padding:4px 18px;border-radius:30px;font-size:.9rem;margin-bottom:18px}
+.names{font-size:clamp(3.6rem,16vw,6.4rem);line-height:1.15;color:var(--ink);font-weight:700}
+.names .amp{display:block;color:var(--gold);font-size:.45em}
+.sub{margin:16px 0 28px;color:#6b4a52}
+.portrait{width:210px;height:210px;border-radius:50%;border:6px solid #fff;box-shadow:0 14px 40px rgba(179,18,47,.25),0 0 0 2px var(--gold);background:linear-gradient(135deg,#f9b4c2,#e11d48);display:grid;place-items:center;font-size:4.5rem;color:#fff;font-family:'Amiri'}
+.chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:26px 0 18px}
+.chip{background:#fff;border-radius:30px;padding:8px 16px;font-size:.9rem;box-shadow:0 3px 12px rgba(0,0,0,.07)}
+.petal{position:absolute;top:-30px;font-size:1.2rem;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+/* countdown */
+.cd{display:flex;gap:12px;justify-content:center;direction:ltr}
+.cd div{background:#fff;border:1px solid #f3c6cf;border-radius:16px;width:74px;padding:14px 0;box-shadow:0 6px 18px rgba(179,18,47,.08)}
+.cd b{display:block;font-size:2rem;color:var(--red);font-family:'Amiri'}
+.cd span{font-size:.75rem;color:#8a6a72}
+/* story */
+.story{background:#fff;border-radius:22px;padding:30px;box-shadow:0 10px 34px rgba(179,18,47,.08);font-size:1.1rem;line-height:2;text-align:right;position:relative}
+.story:before{content:"❝";position:absolute;top:-18px;right:24px;font-size:3rem;color:var(--red2)}
+/* timeline */
+.tl{margin-top:30px;border-right:2px solid var(--gold);padding-right:22px;text-align:right}
+.tl div{position:relative;margin-bottom:22px}
+.tl div:before{content:"";position:absolute;right:-30px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--red2);border:3px solid #fff;box-shadow:0 0 0 1px var(--gold)}
+.tl b{color:var(--red)}
+/* gallery */
+.gal{columns:2;column-gap:12px}
+.gal div{break-inside:avoid;margin-bottom:12px;border-radius:18px;display:grid;place-items:center;color:#fff;font-size:2.4rem;font-family:'Amiri'}
+/* wishes */
+#wishes{max-width:none;background:linear-gradient(160deg,var(--red),#7a0a20);color:#fff}
+#wishes h2{color:#fff}
+.wcard{max-width:480px;margin:auto;background:#fff;color:var(--ink);border-radius:26px;padding:34px 26px;min-height:200px;transition:opacity .4s}
+.wcard p{font-size:1.25rem;font-family:'Amiri';margin-bottom:16px;line-height:1.9}
+.wcard .who{color:var(--red);font-weight:700}
+.dots{margin-top:16px;display:flex;gap:7px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4)}
+.dots i.on{background:#fff;width:22px;border-radius:6px}
+/* venue + form */
+.venue{background:#fff;border-radius:22px;padding:28px;box-shadow:0 10px 34px rgba(179,18,47,.08)}
+form{text-align:right;background:#fff;padding:26px;border-radius:22px;box-shadow:0 10px 34px rgba(179,18,47,.08)}
+label{display:block;margin:12px 0 6px;font-weight:600}
+input,textarea{width:100%;font-family:inherit;font-size:1rem;padding:12px 14px;border:1px solid #f0c8d0;border-radius:12px;background:#fffafb}
+input:focus,textarea:focus{outline:2px solid var(--red2)}
+textarea{min-height:110px}
+form .btn{width:100%;margin-top:18px}
+.ok{color:#15803d;margin-top:12px;display:none;font-weight:600}
+footer{background:#1b1320;color:#e9c9d0;text-align:center;padding:36px 20px}
+footer .names{font-size:1.8rem;color:#fff}
+.music{position:fixed;bottom:18px;left:18px;z-index:50;width:48px;height:48px;border-radius:50%;padding:0;font-size:1.3rem}
+.rv{opacity:0;transform:translateY(30px);transition:1s}
+.rv.in{opacity:1;transform:none}
+#panel{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.5);display:none;justify-content:flex-start}
+#panel.open{display:flex}
+#panel .box{background:#fff;width:min(440px,100%);height:100%;overflow:auto;padding:20px;text-align:right}
+#panel h3{color:var(--red);margin:18px 0 4px;font-family:Amiri;font-size:1.3rem}
+#panel .row{display:flex;gap:6px;margin-bottom:6px}
+#panel .row input{flex:1}
+#panel .x{background:#eee;border:0;border-radius:8px;padding:0 12px;cursor:pointer}
+#panel .small{padding:8px 16px;font-size:.85rem;margin:6px 4px 0 0}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.thumbs div{position:relative;width:64px;height:64px;background-size:cover;border-radius:8px}
+.thumbs button{position:absolute;top:-4px;left:-4px;background:#b3122f;color:#fff;border:0;border-radius:50%;width:20px;height:20px;cursor:pointer}
+.gal img{width:100%;display:block;border-radius:18px;margin-bottom:12px;break-inside:avoid}
+.portrait img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+</style>
+</head>
+<body>
+<div id="intro">
+  <div class="seal">💌</div>
+  <small>دعوة زفاف</small>
+  <div class="names" data-n2>العريس &amp; العروسة</div>
+  <button class="btn" id="open">افتح الدعوة</button>
+  <p style="margin-top:18px;font-size:.8rem;color:#e7a9b6">اضغط لفتح الدعوة</p>
+</div>
+
+<button class="btn music" id="mu" title="موسيقى">♫</button>
+
+<section id="hero">
+  <div class="bism">بسم الله الرحمن الرحيم</div>
+  <div class="tag">حفل زفاف</div>
+  <h1 class="names"><span id="n1"></span><span class="amp">&amp;</span><span id="n2"></span></h1>
+  <p class="sub" id="tagline"></p>
+  <div class="portrait" id="portrait"></div>
+  <div class="chips">
+    <span class="chip" id="c1"></span><span class="chip" id="c2"></span><span class="chip" id="c3"></span>
+  </div>
+  <button class="btn ghost" id="share">مشاركة الدعوة</button>
+</section>
+
+<section class="rv">
+  <span class="ico">⏳</span><h2>العد التنازلي</h2><div class="orn">✦</div>
+  <div class="cd"><div><b id="d">0</b><span>يوم</span></div><div><b id="h">0</b><span>ساعة</span></div><div><b id="m">0</b><span>دقيقة</span></div><div><b id="s">0</b><span>ثانية</span></div></div>
+</section>
+
+<section class="rv">
+  <span class="ico">💞</span><h2>قصتنا</h2><div class="orn">✦</div>
+  <div class="story" id="story"></div>
+  <div class="tl" id="tl"></div>
+</section>
+
+<section class="rv">
+  <span class="ico">📸</span><h2>معرض الصور</h2><div class="orn">✦</div>
+  <div class="gal" id="gal"></div>
+  
+</section>
+
+<section id="wishes" class="rv">
+  <h2>كلمات المهنئين</h2><div class="orn">✦</div>
+  <div class="wcard" id="wc"></div>
+  <div class="dots" id="dots"></div>
+</section>
+
+<section class="rv">
+  <span class="ico">📍</span><h2>مكان الحفل</h2><div class="orn">✦</div>
+  <div class="venue"><h3>قاعة الأهرامات</h3><p style="color:#8a6a72;margin:6px 0 18px">الأهرامات، الجيزة</p>
+  <a class="btn" style="text-decoration:none;display:inline-block" href="https://maps.google.com/?q=Pyramids+Giza" target="_blank">افتح على الخريطة</a></div>
+</section>
+
+<section class="rv">
+  <span class="ico">💌</span><h2>اترك لنا كلمة</h2><div class="orn">✦</div>
+  <form id="f">
+    <label>الاسم الكريم *</label><input id="nm" required placeholder="اكتب اسمك هنا...">
+    <label>كلمة للعروسين *</label><textarea id="ms" required placeholder="اكتب تهنئتك للعروسين هنا..."></textarea>
+    <button class="btn" type="submit">إرسال التهنئة ♥</button>
+    <div class="ok" id="ok">وصلت تهنئتك، شكراً ليك 🌹</div>
+  </form>
+</section>
+
+<footer><div class="names" data-n2></div><p style="margin-top:8px" id="foot"></p></footer>
+<button class="btn music" id="ed" style="left:auto;right:18px;background:#2a1a1f" title="تعديل">✎</button>
+<div id="panel"></div>
+
+<script>
+// ===== القيم الافتراضية (كلها قابلة للتعديل من زر ✎ في الصفحة) =====
+const DEF={n1:'اسم العريس',n2:'اسم العروسة',tag:'يتشرفان بدعوتكم لحضور حفل زفافهما وإسعاد قلبيهما بحضوركم',
+ date:'2027-01-10T21:00',dateText:'10 يناير 2027 | 9:00 م',venue:'اسم القاعة',addr:'المدينة، المحافظة',map:'',
+ story:'اكتب هنا قصتكم... كيف التقيتم وكيف بدأت الحكاية.',
+ tl:[{t:'اللقاء الأول',d:'اكتب التفاصيل'},{t:'الخطوبة',d:'اكتب التفاصيل'},{t:'الفرح',d:'اكتب التفاصيل'}],
+ foot:'بكم تكتمل فرحتنا 🌹',photo:'',gal:[],wishes:[{n:'اسم المهنئ',t:'ألف مبروك، ربنا يسعدكم'}],intro:'افتح الدعوة'};
+let C=Object.assign({},DEF,JSON.parse(localStorage.getItem('cfg')||'{}'));
+const save=()=>{try{localStorage.setItem('cfg',JSON.stringify(C))}catch(e){alert('المساحة امتلأت، قلّل عدد الصور')}};
+const $=id=>document.getElementById(id);
+$('open').onclick=()=>{$('intro').classList.add('gone');play()};
+let au,on=false;
+function play(){ if(on)return; on=true; try{au=new (window.AudioContext||webkitAudioContext)();const n=[392,494,587,494,440,523,659,523];let i=0;(function s(){if(!on)return;const o=au.createOscillator(),g=au.createGain();o.type='sine';o.frequency.value=n[i++%n.length];g.gain.setValueAtTime(.05,au.currentTime);g.gain.exponentialRampToValueAtTime(.0001,au.currentTime+.9);o.connect(g);g.connect(au.destination);o.start();o.stop(au.currentTime+.9);setTimeout(s,700)})()}catch(e){} }
+$('mu').onclick=()=>{ if(on){on=false;au&&au.close()} else play() };
+function tick(){let t=Math.max(0,new Date(C.date)-new Date());
+ $('d').textContent=Math.floor(t/864e5);$('h').textContent=Math.floor(t/36e5)%24;$('m').textContent=Math.floor(t/6e4)%60;$('s').textContent=Math.floor(t/1e3)%60}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(){
+ $('n1').textContent=C.n1;$('n2').textContent=C.n2;document.title='دعوة زفاف '+C.n1+' و'+C.n2;
+ document.querySelectorAll('[data-n2]').forEach(e=>e.textContent=C.n1+' & '+C.n2);
+ $('tagline').textContent=C.tag;$('c1').textContent='📅 '+C.dateText;$('c2').textContent='📍 '+C.venue;$('c3').textContent='🏠 '+C.addr;
+ $('story').textContent=C.story;$('tl').innerHTML=C.tl.map(x=>`<div><b>${esc(x.t)}</b><br>${esc(x.d)}</div>`).join('');
+ $('vn').textContent=C.venue;$('va').textContent=C.addr;$('vm').style.display=C.map?'inline-block':'none';$('vm').href=C.map||'#';
+ $('foot').textContent=C.foot;$('open').textContent=C.intro;
+ $('portrait').innerHTML=C.photo?`<img src="${C.photo}">`:'❤';
+ $('gal').innerHTML=C.gal.length?C.gal.map(g=>`<img src="${g}">`).join(''):cols.map((c,i)=>`<div style="height:${hs[i]}px;background:linear-gradient(135deg,${c},${cols[(i+2)%6]})">${i%2?'♥':'✿'}</div>`).join('');
+ k=0;show();tick()}
+const cols=['#f9b4c2','#e11d48','#c9a24b','#b3122f','#f48fb1','#8e1b36'],hs=[150,210,180,240,170,200];
+let k=0;
+function show(){const w=C.wishes;if(!w.length){$('wc').innerHTML='';return}k%=w.length;$('wc').style.opacity=0;setTimeout(()=>{if(!w[k])return;$('wc').innerHTML=`<p>“${esc(w[k].t)}”</p><div class="who">${esc(w[k].n)}</div>`;$('wc').style.opacity=1;
+ $('dots').innerHTML=w.map((_,i)=>`<i class="${i==k?'on':''}"></i>`).join('')},300)}
+setInterval(tick,1000);setInterval(()=>{k++;show()},4500);
+$('f').onsubmit=e=>{e.preventDefault();C.wishes.push({n:$('nm').value,t:$('ms').value});save();k=C.wishes.length-1;show();$('f').reset();$('ok').style.display='block'};
+$('share').onclick=()=>{if(navigator.share)navigator.share({title:document.title,url:location.href});else alert('انسخ الرابط وابعته')};
+for(let i=0;i<14;i++){const p=document.createElement('div');p.className='petal';p.textContent=['🌹','🌸','✿'][i%3];p.style.right=Math.random()*100+'%';p.style.animationDuration=8+Math.random()*8+'s';p.style.animationDelay=-Math.random()*10+'s';$('hero').appendChild(p)}
+// ===== لوحة التعديل =====
+function shrink(file,max){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*sc;c.height=im.height*sc;c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.72))};im.src=fr.result};fr.readAsDataURL(file)})}
+function panel(){
+ const f=(id,l,v,ty='text')=>`<label>${l}</label><input id="e_${id}" type="${ty}" value="${esc(v)}">`;
+ $('panel').innerHTML=`<div class="box"><div style="display:flex;justify-content:space-between"><b style="font-size:1.2rem">تعديل الدعوة</b><button class="x" id="cl">إغلاق ✕</button></div>
+ <h3>الأسماء</h3>${f('n1','اسم العريس',C.n1)}${f('n2','اسم العروسة',C.n2)}${f('tag','نص الدعوة',C.tag)}
+ <h3>الموعد والمكان</h3>${f('date','تاريخ ووقت العد التنازلي',C.date,'datetime-local')}${f('dateText','التاريخ كما يظهر',C.dateText)}${f('venue','اسم المكان',C.venue)}${f('addr','العنوان',C.addr)}${f('map','رابط الخريطة (اختياري)',C.map)}
+ <h3>القصة</h3><textarea id="e_story">${esc(C.story)}</textarea>
+ <div id="tlr">${C.tl.map((x,i)=>`<div class="row"><input data-t="${i}" value="${esc(x.t)}" placeholder="العنوان"><input data-d="${i}" value="${esc(x.d)}" placeholder="التفاصيل"><button class="x" data-rt="${i}">✕</button></div>`).join('')}</div>
+ <button class="btn small" id="addtl">+ محطة</button>
+ <h3>الصور</h3><label>صورة العروسين (الدائرة)</label><input type="file" id="ph" accept="image/*">
+ <label>معرض الصور (اختار كذا صورة)</label><input type="file" id="gl" accept="image/*" multiple>
+ <div class="thumbs">${C.gal.map((g,i)=>`<div style="background-image:url(${g})"><button data-rg="${i}">×</button></div>`).join('')}</div>
+ <h3>كلمات المهنئين</h3>${C.wishes.map((w,i)=>`<div class="row"><input data-wn="${i}" value="${esc(w.n)}"><input data-wt="${i}" value="${esc(w.t)}"><button class="x" data-rw="${i}">✕</button></div>`).join('')}
+ <button class="btn small" id="addw">+ كلمة</button>
+ <h3>نصوص أخرى</h3>${f('foot','نص الفوتر',C.foot)}${f('intro','زر فتح الدعوة',C.intro)}
+ <button class="btn" style="width:100%;margin-top:22px" id="sv">حفظ</button>
+ <button class="x" style="width:100%;margin-top:10px;padding:10px" id="rs">رجوع للقيم الافتراضية</button></div>`;
+ const P=$('panel');
+ const grab=()=>{['n1','n2','tag','date','dateText','venue','addr','map','story','foot','intro'].forEach(k=>C[k]=$('e_'+k).value);
+  P.querySelectorAll('[data-t]').forEach(e=>C.tl[e.dataset.t].t=e.value);P.querySelectorAll('[data-d]').forEach(e=>C.tl[e.dataset.d].d=e.value);
+  P.querySelectorAll('[data-wn]').forEach(e=>C.wishes[e.dataset.wn].n=e.value);P.querySelectorAll('[data-wt]').forEach(e=>C.wishes[e.dataset.wt].t=e.value)};
+ const redo=()=>{grab();save();render();panel()};
+ $('cl').onclick=()=>P.classList.remove('open');
+ $('sv').onclick=()=>{grab();save();render();P.classList.remove('open')};
+ $('rs').onclick=()=>{if(confirm('متأكد؟')){localStorage.removeItem('cfg');C=Object.assign({},DEF);render();panel()}};
+ $('addtl').onclick=()=>{grab();C.tl.push({t:'',d:''});panel()};
+ $('addw').onclick=()=>{grab();C.wishes.push({n:'',t:''});panel()};
+ P.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{grab();C.tl.splice(b.dataset.rt,1);panel()});
+ P.querySelectorAll('[data-rw]').forEach(b=>b.onclick=()=>{grab();C.wishes.splice(b.dataset.rw,1);panel()});
+ P.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{grab();C.gal.splice(b.dataset.rg,1);save();render();panel()});
+ $('ph').onchange=async e=>{if(e.target.files[0]){grab();C.photo=await shrink(e.target.files[0],600);save();render();panel()}};
+ $('gl').onchange=async e=>{grab();for(const f of e.target.files)C.gal.push(await shrink(f,800));save();render();panel()};
+}
+const EDITHASH='69e9aa2f0c4d9e892dedb0ebb88f5c521bb21eadad78a765c2726c27964537fb';$('ed').onclick=async()=>{if(sessionStorage.getItem('edok')!=='1'){const p=prompt('كلمة سر التعديل:');if(p===null)return;const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p.trim()));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('');if(x!==EDITHASH){alert('كلمة السر غلط');return}sessionStorage.setItem('edok','1')}panel();$('panel').classList.add('open')};
+render();
+const io=new IntersectionObserver(es=>es.forEach(x=>x.isIntersecting&&x.target.classList.add('in')),{threshold:.15});
+document.querySelectorAll('.rv').forEach(x=>io.observe(x));
+</script>
+</body>
+</html>
