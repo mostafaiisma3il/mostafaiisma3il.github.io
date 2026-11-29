@@ -192,10 +192,15 @@ function render(){
  k=0;show();tick()}
 const cols=['#f9b4c2','#e11d48','#c9a24b','#b3122f','#f48fb1','#8e1b36'],hs=[150,210,180,240,170,200];
 let k=0;
-function show(){const w=C.wishes;if(!w.length){$('wc').innerHTML='';return}k%=w.length;$('wc').style.opacity=0;setTimeout(()=>{if(!w[k])return;$('wc').innerHTML=`<p>“${esc(w[k].t)}”</p><div class="who">${esc(w[k].n)}</div>`;$('wc').style.opacity=1;
+const SB='https://wslxlbjofsvitrfsvayl.supabase.co/rest/v1/wishes',SK='sb_publishable_3GYFvrZZUre0s95wdoE22Q_i4QCpviE';
+let G=[];
+function allW(){const c=C.wishes.filter(x=>x.t&&x.t!=='ألف مبروك، ربنا يسعدكم');const a=c.concat(G);return a.length?a:C.wishes}
+function loadG(){fetch(SB+'?select=name,msg&order=id.asc&limit=500',{headers:{apikey:SK}}).then(r=>r.ok?r.json():[]).then(j=>{if(Array.isArray(j)){const n=j.length!==G.length;G=j.map(x=>({n:x.name,t:x.msg}));if(n)show()}}).catch(()=>{})}
+loadG();setInterval(loadG,60000);
+function show(){const w=allW();if(!w.length){$('wc').innerHTML='';return}k%=w.length;$('wc').style.opacity=0;setTimeout(()=>{if(!w[k])return;$('wc').innerHTML=`<p>“${esc(w[k].t)}”</p><div class="who">${esc(w[k].n)}</div>`;$('wc').style.opacity=1;
  $('dots').innerHTML=w.map((_,i)=>`<i class="${i==k?'on':''}"></i>`).join('')},300)}
 setInterval(tick,1000);setInterval(()=>{k++;show()},4500);
-$('f').onsubmit=e=>{e.preventDefault();C.wishes.push({n:$('nm').value,t:$('ms').value});k=C.wishes.length-1;show();$('f').reset();$('ok').style.display='block'};
+$('f').onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim().slice(0,60),t=$('ms').value.trim().slice(0,400);if(!n||!t)return;fetch(SB,{method:'POST',headers:{apikey:SK,'Content-Type':'application/json'},body:JSON.stringify({name:n,msg:t})}).then(r=>{if(!r.ok)throw 0;G.push({n,t});k=allW().length-1;show();$('f').reset();$('ok').style.display='block'}).catch(()=>alert('تعذر الإرسال، حاول مرة أخرى'))};
 $('share').onclick=()=>{if(navigator.share)navigator.share({title:document.title,url:location.href});else alert('انسخ الرابط وابعته')};
 for(let i=0;i<14;i++){const p=document.createElement('div');p.className='petal';p.textContent=['🌹','🌸','✿'][i%3];p.style.right=Math.random()*100+'%';p.style.animationDuration=8+Math.random()*8+'s';p.style.animationDelay=-Math.random()*10+'s';$('hero').appendChild(p)}
 // ===== لوحة التعديل =====
