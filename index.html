@@ -169,13 +169,23 @@ const DEF={n1:'اسم العريس',n2:'اسم العروسة',tag:'يتشرفا
  foot:'بكم تكتمل فرحتنا 🌹',kind:'حفل زفاف',inv:'دعوة زفاف',noPhoto:false,noGal:false,song:'',photo:'',gal:[],wishes:[{n:'اسم المهنئ',t:'ألف مبروك، ربنا يسعدكم'}],intro:'افتح الدعوة'};
 const DKEYS=Object.keys(DEF),pick=j=>{const o={};DKEYS.forEach(k=>{if(j&&j[k]!==undefined)o[k]=j[k]});return o};
 const KEY=(location.search.match(/[?&]w=([a-z0-9][a-z0-9-]*)/)||[])[1]||'',LS='cfg'+(KEY?'_'+KEY:'');
-let DEL=false;
+let DEL=false,MODE='owner',HASPASS=false;
+const RPC='https://wslxlbjofsvitrfsvayl.supabase.co/rest/v1/rpc/',RK='sb_publishable_3GYFvrZZUre0s95wdoE22Q_i4QCpviE';
+const rpc=(fn,b)=>fetch(RPC+fn,{method:'POST',headers:{apikey:RK,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error('rpc '+r.status);return r.json()});
+const delMsg=()=>{document.body.innerHTML='<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:1.2rem;color:#6b4a52">الدعوة دي اتمسحت ولم تعد متاحة 🌹</div>'};
 let C=Object.assign({},DEF,pick(JSON.parse(localStorage.getItem(LS)||'{}')));
 const REPO='mostafaiisma3il/mostafaiisma3il.github.io';
-if(!localStorage.getItem(LS))fetch('config.json?'+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(j&&!localStorage.getItem(LS)){if(KEY&&j.del&&j.del[KEY]){DEL=true;if(location.search.indexOf('guest')>=0){document.body.innerHTML='<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:1.2rem;color:#6b4a52">الدعوة دي اتمسحت ولم تعد متاحة 🌹</div>';return}}C=Object.assign({},DEF,pick(KEY?(j.inv||{})[KEY]:j));render()}}).catch(()=>{});
+const loadCfg=()=>fetch('config.json?'+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(j&&!localStorage.getItem(LS)){C=Object.assign({},DEF,pick(KEY?(j.inv||{})[KEY]:j));render()}}).catch(()=>{});
+if(KEY)rpc('inv_get',{p_slug:KEY}).then(r=>{HASPASS=!!r.haspass;gEdit();if(r.deleted){DEL=true;if(location.search.indexOf('guest')>=0){delMsg();return}}if(r.cfg&&!localStorage.getItem(LS)){C=Object.assign({},DEF,pick(r.cfg));render()}else if(!r.deleted)loadCfg()}).catch(()=>loadCfg());
+else if(!localStorage.getItem(LS))loadCfg();
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(C))}catch(e){alert('المساحة امتلأت، قلّل عدد الصور')}};
 const $=id=>document.getElementById(id);
-if(location.search.indexOf('guest')>=0)$('ed').style.display='none';
+const GUEST=location.search.indexOf('guest')>=0;
+if(GUEST)$('ed').style.display='none';
+function gEdit(){if(!GUEST||!KEY||!HASPASS||$('gedit'))return;const a=document.createElement('button');a.id='gedit';a.textContent='✎ تعديل الدعوة (لصاحب الدعوة)';a.style.cssText='display:block;margin:14px auto 0;background:none;border:0;color:#9a7a82;font-size:.8rem;text-decoration:underline;cursor:pointer';document.querySelector('footer').appendChild(a);
+ a.onclick=async()=>{let pw=sessionStorage.getItem('ipw_'+KEY);if(!pw){pw=prompt('كلمة سر الدعوة:');if(pw===null)return;pw=pw.trim()}
+  try{const r=await rpc('inv_check',{p_slug:KEY,p_pw:pw});if(r==='locked'){alert('محاولات كتير غلط. جرب بعد 10 دقايق');return}if(r!=='groom'&&r!=='owner'){sessionStorage.removeItem('ipw_'+KEY);alert('كلمة السر غلط');return}
+   sessionStorage.setItem('ipw_'+KEY,pw);MODE=r==='owner'?'owner':'groom';panel();$('panel').classList.add('open')}catch(e){alert('تعذر الاتصال، حاول مرة أخرى')}}}
 $('open').onclick=()=>{$('intro').classList.add('gone');play()};
 let au,on=false;
 let sa;
@@ -214,9 +224,9 @@ function panel(){
  const f=(id,l,v,ty='text')=>`<label>${l}</label><input id="e_${id}" type="${ty}" value="${esc(v)}">`;
  $('panel').innerHTML=`<div class="box"><div style="display:flex;justify-content:space-between"><b style="font-size:1.2rem">تعديل الدعوة</b><button class="x" id="cl">إغلاق ✕</button></div>
  <h3>نوع المناسبة</h3>${f('kind','نوع المناسبة (مثال: حفل زفاف / حفل خطوبة / كتب كتاب)',C.kind)}${f('inv','عنوان شاشة الفتح (مثال: دعوة زفاف / دعوة خطوبة)',C.inv)}
- <h3>لينك الدعوة</h3><div style="font-size:.85rem;color:#6b4a52;margin-bottom:4px;direction:ltr;text-align:right">${KEY?'الدعوة دي: '+esc(location.origin+location.pathname+'?w='+KEY):'دي الدعوة الأساسية'}</div>
+ ${MODE==='groom'?'<div style="font-size:.9rem;color:#6b4a52;margin:6px 0">بتعدل دعوتك إنت بس. بعد ما تخلص دوس «نشر للجميع».</div>':`<h3>لينك الدعوة</h3><div style="font-size:.85rem;color:#6b4a52;margin-bottom:4px;direction:ltr;text-align:right">${KEY?'الدعوة دي: '+esc(location.origin+location.pathname+'?w='+KEY):'دي الدعوة الأساسية'}</div>
  <div style="font-size:.85rem;color:#6b4a52;margin-bottom:8px">لينك المدعويين (من غير زرار التعديل):<br><b style="user-select:all;direction:ltr;display:inline-block">${esc(location.origin+location.pathname+'?'+(KEY?'w='+KEY+'&':'')+'guest')}</b></div>
- <label>دعوة جديدة لفرح تاني (اسم اللينك بحروف إنجليزية، مثال: ahmed)</label><input id="e_neww" placeholder="ahmed" style="direction:ltr"><button class="btn small" id="opw" type="button">افتح / أنشئ الدعوة دي</button>${KEY?'<button class="x" id="delw" style="margin-top:10px;padding:10px 14px">🗑 حذف الدعوة دي نهائيًا</button>':''}
+ <label>دعوة جديدة لفرح تاني (اسم اللينك بحروف إنجليزية، مثال: ahmed)</label><input id="e_neww" placeholder="ahmed" style="direction:ltr"><button class="btn small" id="opw" type="button">افتح / أنشئ الدعوة دي</button>${KEY?'<button class="x" id="delw" style="margin-top:10px;padding:10px 14px">🗑 حذف الدعوة دي نهائيًا</button>':''}${KEY?`<label>باسورد العريس لدعوة دي (٤ حروف على الأقل). هو يفتح لينك المدعويين ويدوس «تعديل الدعوة» ويكتبه</label><input id="e_gpw" placeholder="باسورد جديد" style="direction:ltr"><button class="btn small" id="gpw" type="button">حفظ باسورد العريس</button><div id="gpwm" style="font-size:.85rem;margin-top:4px">${HASPASS?'فيه باسورد متحدد للدعوة دي (اكتب واحد جديد لو عايز تغيره)':'لسه ماتحددش باسورد'}</div>`:''}`}
  <h3>الأسماء</h3>${f('n1','اسم العريس',C.n1)}${f('n2','اسم العروسة',C.n2)}${f('tag','نص الدعوة',C.tag)}
  <h3>الموعد والمكان</h3>${f('date','تاريخ ووقت العد التنازلي',C.date,'datetime-local')}${f('dateText','التاريخ كما يظهر',C.dateText)}${f('venue','اسم المكان',C.venue)}${f('addr','العنوان',C.addr)}${f('map','رابط الخريطة (اختياري)',C.map)}
  <h3>القصة</h3><textarea id="e_story">${esc(C.story)}</textarea>
@@ -236,7 +246,7 @@ function panel(){
  <button class="btn" style="width:100%;margin-top:22px" id="pub">نشر للجميع</button>
  <div id="pubmsg" style="margin-top:8px;font-size:.9rem"></div>
  <button class="x" style="width:100%;margin-top:10px;padding:10px" id="sv">حفظ على تليفوني بس (مسودة)</button>
- <button class="x" style="width:100%;margin-top:10px;padding:10px" id="tk">تغيير التوكن</button>
+ ${KEY?'':'<button class="x" style="width:100%;margin-top:10px;padding:10px" id="tk">تغيير التوكن</button>'}
  <button class="x" style="width:100%;margin-top:10px;padding:10px" id="rs">رجوع للقيم الافتراضية</button></div>`;
  const P=$('panel');
  const grab=()=>{['kind','inv','n1','n2','tag','date','dateText','venue','addr','map','story','foot','intro'].forEach(k=>C[k]=$('e_'+k).value);
@@ -245,8 +255,14 @@ function panel(){
   P.querySelectorAll('[data-wn]').forEach(e=>C.wishes[e.dataset.wn].n=e.value);P.querySelectorAll('[data-wt]').forEach(e=>C.wishes[e.dataset.wt].t=e.value)};
  const redo=()=>{grab();save();render();panel()};
  $('cl').onclick=()=>P.classList.remove('open');
- $('opw').onclick=()=>{const v=($('e_neww').value||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'');if(!v){alert('اكتب اسم اللينك بحروف إنجليزية');return}location.href=location.pathname+'?w='+v};
- if($('delw'))$('delw').onclick=async()=>{
+ if($('opw'))$('opw').onclick=()=>{const v=($('e_neww').value||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'');if(!v){alert('اكتب اسم اللينك بحروف إنجليزية');return}location.href=location.pathname+'?w='+v};
+ if($('gpw'))$('gpw').onclick=async()=>{const v=$('e_gpw').value.trim(),m=$('gpwm');if(v.length<4){m.style.color='#b00';m.textContent='الباسورد لازم ٤ حروف على الأقل';return}
+  try{const r=await rpc('inv_set_pass',{p_slug:KEY,p_master:sessionStorage.getItem('edpw')||'',p_new:v});if(r==='ok'){HASPASS=true;m.style.color='green';m.textContent='اتحفظ ✓ ابعت للعريس لينك المدعويين + الباسورد ده';$('e_gpw').value=''}else{m.style.color='#b00';m.textContent=r==='denied'?'اقفل وافتح التعديل بكلمة سرك تاني':'فشل ('+r+')'}}catch(e){m.style.color='#b00';m.textContent='تعذر الاتصال'}};
+if($('delw'))$('delw').onclick=async()=>{
+  if(!confirm('متأكد إنك عايز تمسح الدعوة دي نهائيًا؟ لينكها هيبطل وكل بياناتها المنشورة هتتمسح.'))return;
+  const m=$('pubmsg');m.style.color='';m.textContent='جاري حذف الدعوة...';
+  try{const r=await rpc('inv_delete',{p_slug:KEY,p_master:sessionStorage.getItem('edpw')||''});if(r!=='ok')throw new Error(r==='denied'?'اقفل وافتح التعديل بكلمة سرك تاني':'فشل الحذف ('+r+')');localStorage.removeItem(LS);alert('اتمسحت الدعوة ✓');location.href=location.pathname}catch(e){m.style.color='#b00';m.textContent=String(e.message||e)}};
+if(false)$('delw').onclick=async()=>{
   if(!confirm('متأكد إنك عايز تمسح الدعوة دي نهائيًا؟ لينكها هيبطل وكل بياناتها المنشورة هتتمسح.'))return;
   const m=$('pubmsg');
   let tok=localStorage.getItem('ghtok');
@@ -267,11 +283,21 @@ function panel(){
   }catch(e){m.style.color='#b00';m.textContent=String(e.message||e)}
  };
  $('sv').onclick=()=>{grab();save();render();P.classList.remove('open')};
- $('sg').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>8*1024*1024){alert('الملف أكبر من 8 ميجا');e.target.value='';return}pendingSong=f;$('sgm').textContent='اتختار: '+f.name+' (هيترفع عند النشر)'};
+ $('sg').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>8*1024*1024){alert('الملف أكبر من 8 ميجا');e.target.value='';return}if(KEY&&f.size>3*1024*1024){alert('أغنية الدعوة الفرعية لحد 3 ميجا');e.target.value='';return}pendingSong=f;$('sgm').textContent='اتختار: '+f.name+' (هيترفع عند النشر)'};
  $('sgx').onclick=()=>{pendingSong=null;C.song='';$('sgm').textContent='هيرجع للحن الافتراضي عند النشر'};
- $('tk').onclick=()=>{localStorage.removeItem('ghtok');alert('اتمسح. هيطلب منك التوكن عند النشر.')};
+ if($('tk'))$('tk').onclick=()=>{localStorage.removeItem('ghtok');alert('اتمسح. هيطلب منك التوكن عند النشر.')};
  $('pub').onclick=async()=>{
   const m=$('pubmsg');grab();
+  if(KEY){m.style.color='';m.textContent='جاري النشر...';
+   try{
+    if(pendingSong){const fr=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(pendingSong)});C.song=fr;pendingSong=null}
+    const pw=MODE==='groom'?sessionStorage.getItem('ipw_'+KEY):sessionStorage.getItem('edpw');
+    const nc=Object.assign({},C);delete nc.inv;
+    const r=await rpc('inv_save',{p_slug:KEY,p_pw:pw||'',p_cfg:nc});
+    if(r!=='ok')throw new Error(r==='locked'?'محاولات كتير غلط، جرب بعد 10 دقايق':r==='toobig'?'الصور كتير، قلّلها':'كلمة السر مش مقبولة، اقفل وافتح التعديل تاني ('+r+')');
+    localStorage.removeItem(LS);m.style.color='green';m.textContent='تم النشر ✓ التغيير ظاهر للكل دلوقتي.'
+   }catch(e){m.style.color='#b00';m.textContent=String(e.message||e)}
+   return}
   let tok=localStorage.getItem('ghtok');
   if(!tok){tok=(prompt('الصق توكن GitHub (بيتحفظ على تليفونك بس):')||'').trim();if(!tok)return}
   m.textContent='جاري النشر...';
@@ -308,7 +334,7 @@ function panel(){
  $('ph').onchange=async e=>{if(e.target.files[0]){grab();C.photo=await shrink(e.target.files[0],600);save();render();panel()}};
  $('gl').onchange=async e=>{grab();for(const f of e.target.files)C.gal.push(await shrink(f,800));save();render();panel()};
 }
-const EDITHASH='ae8a2752ca29a226fb09f0b0cc181759c2088c48fb9dd50f8d0b92dc313090cb';$('ed').onclick=async()=>{if(sessionStorage.getItem('edok')!=='1'){const p=prompt('كلمة سر التعديل:');if(p===null)return;const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p.trim()));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('');if(x!==EDITHASH){alert('كلمة السر غلط');return}sessionStorage.setItem('edok','1')}panel();$('panel').classList.add('open')};
+const EDITHASH='ae8a2752ca29a226fb09f0b0cc181759c2088c48fb9dd50f8d0b92dc313090cb';$('ed').onclick=async()=>{if(sessionStorage.getItem('edok')!=='1'||!sessionStorage.getItem('edpw')){const p=prompt('كلمة سر التعديل:');if(p===null)return;const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p.trim()));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('');if(x!==EDITHASH){alert('كلمة السر غلط');return}sessionStorage.setItem('edok','1');sessionStorage.setItem('edpw',p.trim())}MODE='owner';panel();$('panel').classList.add('open')};
 render();
 const io=new IntersectionObserver(es=>es.forEach(x=>x.isIntersecting&&x.target.classList.add('in')),{threshold:.15});
 document.querySelectorAll('.rv').forEach(x=>io.observe(x));
