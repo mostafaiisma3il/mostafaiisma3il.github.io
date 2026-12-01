@@ -182,6 +182,8 @@ const save=()=>{try{localStorage.setItem(LS,JSON.stringify(C))}catch(e){alert('�
 const $=id=>document.getElementById(id);
 const GUEST=location.search.indexOf('guest')>=0;
 if(GUEST)$('ed').style.display='none';
+if(GUEST){try{const XK='gx_'+(KEY||'main');let t0=+localStorage.getItem(XK);if(!t0){t0=Date.now();localStorage.setItem(XK,t0)}
+ if(Date.now()-t0>36e5||Date.now()<t0-6e4){DEL=true;document.body.innerHTML='<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:1.2rem;color:#6b4a52">لينك الدعوة ده انتهت صلاحيته (ساعة من أول فتح) 🌹<br>اطلب لينك جديد من صاحب الدعوة</div>'}}catch(e){}}
 function gEdit(){if(!GUEST||!KEY||!HASPASS||$('gedit'))return;const a=document.createElement('button');a.id='gedit';a.textContent='✎ تعديل الدعوة (لصاحب الدعوة)';a.style.cssText='display:block;margin:14px auto 0;background:none;border:0;color:#9a7a82;font-size:.8rem;text-decoration:underline;cursor:pointer';document.querySelector('footer').appendChild(a);
  a.onclick=async()=>{let pw=sessionStorage.getItem('ipw_'+KEY);if(!pw){pw=prompt('كلمة سر الدعوة:');if(pw===null)return;pw=pw.trim()}
   try{const r=await rpc('inv_check',{p_slug:KEY,p_pw:pw});if(r==='locked'){alert('محاولات كتير غلط. جرب بعد 10 دقايق');return}if(r!=='groom'&&r!=='owner'){sessionStorage.removeItem('ipw_'+KEY);alert('كلمة السر غلط');return}
