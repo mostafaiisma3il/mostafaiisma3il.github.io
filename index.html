@@ -97,7 +97,7 @@ footer .names{font-size:1.8rem;color:#fff}
 <body>
 <div id="intro">
   <div class="seal">💌</div>
-  <small>دعوة زفاف</small>
+  <small id="inv"></small>
   <div class="names" data-n2>العريس &amp; العروسة</div>
   <button class="btn" id="open">افتح الدعوة</button>
   <p style="margin-top:18px;font-size:.8rem;color:#e7a9b6">اضغط لفتح الدعوة</p>
@@ -107,7 +107,7 @@ footer .names{font-size:1.8rem;color:#fff}
 
 <section id="hero">
   <div class="bism">بسم الله الرحمن الرحيم</div>
-  <div class="tag">حفل زفاف</div>
+  <div class="tag" id="kind"></div>
   <h1 class="names"><span id="n1"></span><span class="amp">&amp;</span><span id="n2"></span></h1>
   <p class="sub" id="tagline"></p>
   <div class="portrait" id="portrait"></div>
@@ -128,7 +128,7 @@ footer .names{font-size:1.8rem;color:#fff}
   <div class="tl" id="tl"></div>
 </section>
 
-<section class="rv">
+<section class="rv" id="gsec">
   <span class="ico">📸</span><h2>معرض الصور</h2><div class="orn">✦</div>
   <div class="gal" id="gal"></div>
   
@@ -166,7 +166,7 @@ const DEF={n1:'اسم العريس',n2:'اسم العروسة',tag:'يتشرفا
  date:'2027-01-10T21:00',dateText:'10 يناير 2027 | 9:00 م',venue:'اسم القاعة',addr:'المدينة، المحافظة',map:'',
  story:'اكتب هنا قصتكم... كيف التقيتم وكيف بدأت الحكاية.',
  tl:[{t:'اللقاء الأول',d:'اكتب التفاصيل'},{t:'الخطوبة',d:'اكتب التفاصيل'},{t:'الفرح',d:'اكتب التفاصيل'}],
- foot:'بكم تكتمل فرحتنا 🌹',song:'',photo:'',gal:[],wishes:[{n:'اسم المهنئ',t:'ألف مبروك، ربنا يسعدكم'}],intro:'افتح الدعوة'};
+ foot:'بكم تكتمل فرحتنا 🌹',kind:'حفل زفاف',inv:'دعوة زفاف',noPhoto:false,noGal:false,song:'',photo:'',gal:[],wishes:[{n:'اسم المهنئ',t:'ألف مبروك، ربنا يسعدكم'}],intro:'افتح الدعوة'};
 let C=Object.assign({},DEF,JSON.parse(localStorage.getItem('cfg')||'{}'));
 const REPO='mostafaiisma3il/mostafaiisma3il.github.io';
 if(!localStorage.getItem('cfg'))fetch('config.json?'+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(j&&!localStorage.getItem('cfg')){C=Object.assign({},DEF,j);render()}}).catch(()=>{});
@@ -181,7 +181,7 @@ function tick(){let t=Math.max(0,new Date(C.date)-new Date());
  $('d').textContent=Math.floor(t/864e5);$('h').textContent=Math.floor(t/36e5)%24;$('m').textContent=Math.floor(t/6e4)%60;$('s').textContent=Math.floor(t/1e3)%60}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function render(){
- $('n1').textContent=C.n1;$('n2').textContent=C.n2;document.title='دعوة زفاف '+C.n1+' و'+C.n2;
+ $('n1').textContent=C.n1;$('n2').textContent=C.n2;document.title=C.inv+' '+C.n1+' و'+C.n2;$('kind').textContent=C.kind;$('inv').textContent=C.inv;$('portrait').style.display=C.noPhoto?'none':'';$('gsec').style.display=C.noGal?'none':'';
  document.querySelectorAll('[data-n2]').forEach(e=>e.textContent=C.n1+' & '+C.n2);
  $('tagline').textContent=C.tag;$('c1').textContent='📅 '+C.dateText;$('c2').textContent='📍 '+C.venue;$('c3').textContent='🏠 '+C.addr;
  $('story').textContent=C.story;$('tl').innerHTML=C.tl.map(x=>`<div><b>${esc(x.t)}</b><br>${esc(x.d)}</div>`).join('');
@@ -209,12 +209,15 @@ let pendingSong=null;
 function panel(){
  const f=(id,l,v,ty='text')=>`<label>${l}</label><input id="e_${id}" type="${ty}" value="${esc(v)}">`;
  $('panel').innerHTML=`<div class="box"><div style="display:flex;justify-content:space-between"><b style="font-size:1.2rem">تعديل الدعوة</b><button class="x" id="cl">إغلاق ✕</button></div>
+ <h3>نوع المناسبة</h3>${f('kind','نوع المناسبة (مثال: حفل زفاف / حفل خطوبة / كتب كتاب)',C.kind)}${f('inv','عنوان شاشة الفتح (مثال: دعوة زفاف / دعوة خطوبة)',C.inv)}
  <h3>الأسماء</h3>${f('n1','اسم العريس',C.n1)}${f('n2','اسم العروسة',C.n2)}${f('tag','نص الدعوة',C.tag)}
  <h3>الموعد والمكان</h3>${f('date','تاريخ ووقت العد التنازلي',C.date,'datetime-local')}${f('dateText','التاريخ كما يظهر',C.dateText)}${f('venue','اسم المكان',C.venue)}${f('addr','العنوان',C.addr)}${f('map','رابط الخريطة (اختياري)',C.map)}
  <h3>القصة</h3><textarea id="e_story">${esc(C.story)}</textarea>
  <div id="tlr">${C.tl.map((x,i)=>`<div class="row"><input data-t="${i}" value="${esc(x.t)}" placeholder="العنوان"><input data-d="${i}" value="${esc(x.d)}" placeholder="التفاصيل"><button class="x" data-rt="${i}">✕</button></div>`).join('')}</div>
  <button class="btn small" id="addtl">+ محطة</button>
- <h3>الصور</h3><label>صورة العروسين (الدائرة)</label><input type="file" id="ph" accept="image/*">
+ <h3>الصور</h3><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="e_noPhoto" ${C.noPhoto?'checked':''} style="width:auto"> إخفاء صورة العروسين (الدائرة)</label>
+ <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="e_noGal" ${C.noGal?'checked':''} style="width:auto"> إخفاء معرض الصور بالكامل</label>
+ ${C.photo?'<button class="x" id="rph" style="margin-top:6px;padding:8px 12px">حذف صورة العروسين</button>':''}<label>صورة العروسين (الدائرة)</label><input type="file" id="ph" accept="image/*">
  <label>معرض الصور (اختار كذا صورة)</label><input type="file" id="gl" accept="image/*" multiple>
  <div class="thumbs">${C.gal.map((g,i)=>`<div style="background-image:url(${g})"><button data-rg="${i}">×</button></div>`).join('')}</div>
  <h3>كلمات المهنئين</h3>${C.wishes.map((w,i)=>`<div class="row"><input data-wn="${i}" value="${esc(w.n)}"><input data-wt="${i}" value="${esc(w.t)}"><button class="x" data-rw="${i}">✕</button></div>`).join('')}
@@ -229,7 +232,8 @@ function panel(){
  <button class="x" style="width:100%;margin-top:10px;padding:10px" id="tk">تغيير التوكن</button>
  <button class="x" style="width:100%;margin-top:10px;padding:10px" id="rs">رجوع للقيم الافتراضية</button></div>`;
  const P=$('panel');
- const grab=()=>{['n1','n2','tag','date','dateText','venue','addr','map','story','foot','intro'].forEach(k=>C[k]=$('e_'+k).value);
+ const grab=()=>{['kind','inv','n1','n2','tag','date','dateText','venue','addr','map','story','foot','intro'].forEach(k=>C[k]=$('e_'+k).value);
+  C.noPhoto=$('e_noPhoto').checked;C.noGal=$('e_noGal').checked;
   P.querySelectorAll('[data-t]').forEach(e=>C.tl[e.dataset.t].t=e.value);P.querySelectorAll('[data-d]').forEach(e=>C.tl[e.dataset.d].d=e.value);
   P.querySelectorAll('[data-wn]').forEach(e=>C.wishes[e.dataset.wn].n=e.value);P.querySelectorAll('[data-wt]').forEach(e=>C.wishes[e.dataset.wt].t=e.value)};
  const redo=()=>{grab();save();render();panel()};
@@ -269,6 +273,7 @@ function panel(){
  P.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{grab();C.tl.splice(b.dataset.rt,1);panel()});
  P.querySelectorAll('[data-rw]').forEach(b=>b.onclick=()=>{grab();C.wishes.splice(b.dataset.rw,1);panel()});
  P.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{grab();C.gal.splice(b.dataset.rg,1);save();render();panel()});
+ if($('rph'))$('rph').onclick=()=>{grab();C.photo='';save();render();panel()};
  $('ph').onchange=async e=>{if(e.target.files[0]){grab();C.photo=await shrink(e.target.files[0],600);save();render();panel()}};
  $('gl').onchange=async e=>{grab();for(const f of e.target.files)C.gal.push(await shrink(f,800));save();render();panel()};
 }
